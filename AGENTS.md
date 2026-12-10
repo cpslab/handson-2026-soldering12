@@ -37,15 +37,16 @@
 - **電源**: XIAO の 5V ピンからアンプの `VIN` へ供給（`VIN`–`GND` 間に電解コンデンサ実装済み）
 - **スピーカー**: 4Ω 3W モノラルスピーカー
 - **I2S 接続ピン（標準 I2S モード）**:
-  - `BCLK`: `D0`（`GPIO0`）
-  - `LRC (WS)`: `D1`（`GPIO1`）
-  - `DIN`: `D2`（`GPIO2`）
+  - XIAO 右側ヘッダ（`5V`, `GND`, `3V3`, `D10`, `D9`, `D8`）と MAX98357A の並び順を揃えて交差配線を防ぐ配置とする。
+  - `DIN`: `D10`（`GPIO18`）
+  - `BCLK`: `D9`（`GPIO20`）
+  - `LRC (WS)`: `D8`（`GPIO19`）
   - `SD`: XIAO の `3V3` へ接続（常時有効・Left チャネル出力モード：`SD > 1.4V`）
   - `GAIN`: 未接続（デフォルト 9dB）
 - **音量調整**: 外付け半固定抵抗なし。ソフトウェア側で `0.0`〜`1.0` のゲイン（音量パラメータ）を保持し、PCM サンプル振幅に乗算して調整する（クリッピング防止も考慮すること）。
-- **Grove コネクタ × 2**: I2S 出力ピン（`D0`〜`D2`）と干渉しない残りの GPIO（`D3`〜`D10`）へマッピングする。
-  - **Grove 1（I2C & デジタル兼用）**: 1番(黄)=`D5`（`GPIO23` / `I2C SCL`）、2番(白)=`D4`（`GPIO22` / `I2C SDA`）
-  - **Grove 2（デジタル汎用）**: 1番(黄)=`D8`（`GPIO19`）、2番(白)=`D9`（`GPIO20`）
+- **Grove コネクタ × 2**: I2S 出力ピン（`D8`〜`D10`）と干渉しない GPIO（`D0`〜`D7`）へマッピングする。
+  - **Grove 1（デジタル & I2C 兼用）**: 1番(黄)=`D5`（`GPIO23` / `I2C SCL`）、2番(白)=`D4`（`GPIO22` / `I2C SDA`）
+  - **Grove 2（デジタル & アナログ ADC & I2C 兼用）**: 1番(黄)=`D0`（`GPIO0` / `ADC1_CH0`）、2番(白)=`D1`（`GPIO1` / `ADC1_CH1`）
 
 ### ターゲット B（計1台）: Seeed Studio XIAO ESP32S3 + Grove - スピーカー（アンプ内蔵 / 107020001）
 
@@ -56,8 +57,8 @@
   - 出力方式: **I2S の 1-line PDM DAC 出力モード**（`driver/i2s_pdm.h`）を用いて `D0 (GPIO1)` から疑似アナログ音声波形を出力する。
 - **音量調整**: Grove - スピーカー基板上の物理ポテンショメータで調整する。ソフトウェア側のデフォルトゲインは `1.0` とし、必要に応じてソフトゲインも適用可能にしておく。
 - **Grove コネクタ × 2**: 音声出力ピン `D0`（`GPIO1`）と干渉しない残りの GPIO（`D1`〜`D10`）へマッピングする。
-  - **Grove 1（I2C & デジタル/ADC 兼用）**: 1番(黄)=`D5`（`GPIO6` / `I2C SCL`）、2番(白)=`D4`（`GPIO5` / `I2C SDA`）
-  - **Grove 2（デジタル/ADC 汎用）**: 1番(黄)=`D8`（`GPIO7`）、2番(白)=`D9`（`GPIO8`）
+  - **Grove 1（デジタル & I2C 兼用）**: 1番(黄)=`D5`（`GPIO6` / `I2C SCL`）、2番(白)=`D4`（`GPIO5` / `I2C SDA`）
+  - **Grove 2（デジタル & アナログ ADC & I2C 兼用）**: 1番(黄)=`D8`（`GPIO7`）、2番(白)=`D9`（`GPIO8`）※ `grove2_use_i2c()` / `Wire.setPins()` で I2C 利用可
 
 ### XIAO ピン番号と実 GPIO の対応リファレンス
 
@@ -65,19 +66,19 @@ XIAO ESP32C6 と XIAO ESP32S3 は同じシルク名（`D0`〜`D10`）でもチ�
 
 | XIAO シルク | XIAO ESP32C6 (`esp32c6`) | XIAO ESP32S3 (`esp32s3`) | 備考・主な機能 |
 | :--- | :--- | :--- | :--- |
-| `D0` | `GPIO0`（I2S `BCLK` 使用中） | `GPIO1`（音声出力使用中） | 両ボードとも ADC 対応 |
-| `D1` | `GPIO1`（I2S `LRC/WS` 使用中） | `GPIO2`（空き・ADC） | — |
-| `D2` | `GPIO2`（I2S `DIN` 使用中） | `GPIO3`（空き・ADC） | S3 の `GPIO3` は JTAG ストラッピング兼用 |
+| `D0` | `GPIO0`（Grove 2 黄・`ADC1_CH0`） | `GPIO1`（音声出力使用中） | 両ボードとも ADC 対応 |
+| `D1` | `GPIO1`（Grove 2 白・`ADC1_CH1`） | `GPIO2`（空き・ADC） | — |
+| `D2` | `GPIO2`（空き・`ADC1_CH2`） | `GPIO3`（空き・ADC） | S3 の `GPIO3` は JTAG ストラッピング兼用 |
 | `D3` | `GPIO21`（空き） | `GPIO4`（空き・ADC） | — |
 | `D4` | `GPIO22`（Grove 1 白・`I2C SDA`） | `GPIO5`（Grove 1 白・`I2C SDA` / ADC） | 両ボードとも標準 I2C SDA |
 | `D5` | `GPIO23`（Grove 1 黄・`I2C SCL`） | `GPIO6`（Grove 1 黄・`I2C SCL` / ADC） | 両ボードとも標準 I2C SCL |
 | `D6` | `GPIO16`（空き・`UART0 TX`） | `GPIO43`（空き・`UART0 TX`） | UART0 使用時は競合注意 |
 | `D7` | `GPIO17`（空き・`UART0 RX`） | `GPIO44`（空き・`UART0 RX`） | UART0 使用時は競合注意 |
-| `D8` | `GPIO19`（Grove 2 黄・`SPI SCK`） | `GPIO7`（Grove 2 黄・`SPI SCK` / ADC） | — |
-| `D9` | `GPIO20`（Grove 2 白・`SPI MISO`） | `GPIO8`（Grove 2 白・`SPI MISO` / ADC） | — |
-| `D10` | `GPIO18`（空き・`SPI MOSI`） | `GPIO9`（空き・`SPI MOSI` / ADC） | — |
+| `D8` | `GPIO19`（I2S `LRC/WS` 使用中） | `GPIO7`（Grove 2 黄・`SPI SCK` / ADC） | — |
+| `D9` | `GPIO20`（I2S `BCLK` 使用中） | `GPIO8`（Grove 2 白・`SPI MISO` / ADC） | — |
+| `D10` | `GPIO18`（I2S `DIN` 使用中） | `GPIO9`（空き・`SPI MOSI` / ADC） | — |
 
-> **補足**: XIAO ESP32C6 では ADC 対応ピンが `D0`〜`D2` のみ（I2S で使用中）であるため、ターゲット A の Grove ポートはデジタル入出力・I2C・UART・SPI での利用を前提とする。両ボード共通で I2C デバイスを使いやすくするため、Grove ポートの1つに `D4` / `D5` を割り当てる構成を推奨する。
+> **補足**: ターゲット A では I2S を `D8`〜`D10` に配置することで、`ADC1` 対応の `D0`/`D1` を Grove 2 として確保し、`analogRead()` によるアナログセンサ読み取りを可能にしている。また ESP32-C6 の汎用 I2C（`Wire`）は GPIO マトリクス経由で任意のピンへ割り当て可能なため、Grove 1（`Wire.begin()`）だけでなく Grove 2（`grove2_use_i2c()` / `Wire.setPins()`）でもハードウェア I2C を利用できる。なお ESP32-C6 の汎用 I2C コントローラは 1 系統のみのため、C6 で 2 個の I2C デバイスを同時に接続する場合は Grove I2C ハブで 1 ポートから分岐する運用とする。
 
 ## 4. ソフトウェア実装要件
 

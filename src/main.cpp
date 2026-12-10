@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <Wire.h>
 #include "board_pins.h"
 #include "ornament_api.h"
 
@@ -40,6 +41,14 @@ void handleSerialTestCommands() {
 }
 
 } // namespace
+
+void grove1_use_i2c() {
+    Wire.setPins(GROVE1_PIN_WHITE, GROVE1_PIN_YELLOW);
+}
+
+void grove2_use_i2c() {
+    Wire.setPins(GROVE2_PIN_WHITE, GROVE2_PIN_YELLOW);
+}
 
 void setup() {
     // モバイルバッテリー等での単独起動時に停止しないよう while (!Serial) は書かない

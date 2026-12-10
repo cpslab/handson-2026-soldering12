@@ -35,17 +35,19 @@ handson-2026-soldering12/
 
 | ターゲット | ボード | スピーカー / アンプ | XIAO 側ピン配線 | 音量調整 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ターゲット A**（4台） | XIAO ESP32C6 | MAX98357A（I2S D級アンプ） | `BCLK`=`D0 (GPIO0)`, `LRC`=`D1 (GPIO1)`, `DIN`=`D2 (GPIO2)`, `SD`=`3V3`, `VIN`=`5V`（`GAIN`未接続） | ソフト音量（初期 `0.25`） |
+| **ターゲット A**（4台） | XIAO ESP32C6 | MAX98357A（I2S D級アンプ） | `DIN`=`D10 (GPIO18)`, `BCLK`=`D9 (GPIO20)`, `LRC`=`D8 (GPIO19)`, `SD`=`3V3`, `VIN`=`5V`（`GAIN`未接続） | ソフト音量（初期 `0.25`） |
 | **ターゲット B**（1台） | XIAO ESP32S3 | Grove スピーカー（107020001） | `D0 (GPIO1)` → `1kΩ` → `SIG(黄)`, `SIG`–`GND` 間に `0.1μF`, `VCC`=`5V` | 基板上のつまみ（ソフト `1.0`） |
 
-### 拡張用 Grove コネクタ × 2（全5台共通シルク割り当て）
+### 拡張用 Grove コネクタ × 2（全5台共通）
 
 | Grove ポート | 1番ピン（黄線） | 2番ピン（白線） | 3番（赤）/ 4番（黒） | コード上の定数名 | 主な用途 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Grove 1** | `D5`（`SCL`） | `D4`（`SDA`） | `3V3` / `GND` | `GROVE1_PIN`（黄）<br>`GROVE1_PIN_WHITE`（白） | I2C モジュール（OLED / 温湿度等）<br>デジタル入出力（ボタン / センサ等） |
-| **Grove 2** | `D8` | `D9` | `3V3` / `GND` | `GROVE2_PIN`（黄）<br>`GROVE2_PIN_WHITE`（白） | デジタル入出力（LED / NeoPixel / センサ等） |
+| **Grove 1** | `D5`（`SCL`） | `D4`（`SDA`） | `3V3` / `GND` | `GROVE1_PIN`（黄）<br>`GROVE1_PIN_WHITE`（白） | デジタル入出力（ボタン / LED 等）<br>I2C モジュール（OLED / 温湿度等） |
+| **Grove 2** | C6: `D0` / S3: `D8` | C6: `D1` / S3: `D9` | `3V3` / `GND` | `GROVE2_PIN`（黄）<br>`GROVE2_PIN_WHITE`（白） | デジタル入出力（LED / NeoPixel / センサ等）<br>**アナログセンサ（`analogRead`）**<br>I2C モジュール（`grove2_use_i2c()` を併用） |
 
-> **注意（アナログセンサについて）**: ターゲット A（XIAO ESP32C6）は ADC 対応ピン（`D0`〜`D2`）を I2S で使用しているため、Grove 1 / 2 では `analogRead()` が使えません。**デジタル入出力モジュール**または **I2C モジュール**を使用してください。
+> **センサ接続のヒント**:
+> - **アナログセンサ**（光センサ・回転角センサ等）は **Grove 2** に接続して `analogRead(GROVE2_PIN)` で読み取ってください（Grove 1 の `D4`/`D5` は ESP32C6 で ADC 非対応です）。
+> - **I2C モジュール**は **Grove 1 / Grove 2 のどちらでも利用可能**です（Grove 2 に挿した場合は `setup` の先頭で `grove2_use_i2c();` を呼んでください）。なお、XIAO ESP32C6 は汎用ハードウェア I2C が1系統のみのため、I2C モジュールを2個同時に使う場合は **Grove I2C ハブ**で1つのポートから分岐してください。
 
 ---
 
@@ -153,15 +155,38 @@ void grove2_loop() {
    }
    ```
 
-#### レシピ③：Grove 1 に I2C センサや OLED ディスプレイをつなぐ
+#### レシピ③：Grove 1 または Grove 2 に I2C センサや OLED ディスプレイをつなぐ
 
-Grove 1 は **1番(黄)=`SCL` (`D5`), 2番(白)=`SDA` (`D4`)** に配線されているため、ESP32C6 / ESP32S3 のどちらでも標準の `Wire.begin()`（引数なし）がそのまま動きます。
+Grove 1 は **1番(黄)=`SCL` (`D5`), 2番(白)=`SDA` (`D4`)** に配線されているため、標準の `Wire.begin()`（引数なし）がそのまま動きます。Grove 2 に I2C モジュールをつなぐときは、最初に `grove2_use_i2c();` を1行追加してください。
 
 ```cpp
 #include <Wire.h>
 
+// Grove 1 で I2C を使う場合
 void grove1_setup() {
     Wire.begin(); // D4 (SDA) / D5 (SCL) が自動で選ばれる
     // あとは Seeed Wiki の I2C センサ初期化コードをそのまま書くだけ
+}
+
+// Grove 2 で I2C を使う場合
+void grove2_setup() {
+    grove2_use_i2c(); // I2C のピンを Grove 2（黄=SCL / 白=SDA）へ切り替え
+    Wire.begin();
+}
+```
+
+#### レシピ④：Grove 2 にアナログセンサ（光センサ・回転角センサ等）をつなぐ
+
+```cpp
+void grove2_setup() {
+    // analogRead() は pinMode() 不要
+}
+
+void grove2_loop() {
+    int val = analogRead(GROVE2_PIN); // 0〜4095 の値が読める
+    if (val > 2500) {
+        play_chime(2);
+        delay(500);
+    }
 }
 ```

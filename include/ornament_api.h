@@ -48,6 +48,18 @@ float get_volume();
  */
 bool send_wireless_event(uint8_t event_id);
 
+/**
+ * @brief 標準 I2C (Wire) のピンを Grove 1 (白=SDA, 黄=SCL) に設定する。
+ *        Wire.begin() やセンサの begin() の前に呼ぶ（起動時のデフォルトは Grove 1）。
+ */
+void grove1_use_i2c();
+
+/**
+ * @brief 標準 I2C (Wire) のピンを Grove 2 (白=SDA, 黄=SCL) に設定する。
+ *        Grove 2 に I2C モジュールをつないだときは setup の先頭でこれを呼ぶ。
+ */
+void grove2_use_i2c();
+
 // ============================================================
 // B3生が編集する Grove ポート別スロット関数（src/user_grove.cpp で実装）
 // ============================================================
