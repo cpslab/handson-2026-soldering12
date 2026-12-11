@@ -70,7 +70,15 @@ handson-2026-soldering12/
 #### Python の初期化で止まる場合
 
 - 同梱の Python が使えない環境では、Python 3.10 以上と `venv` が必要です。Debian / Ubuntu 系では `python3-venv` を用意してください。Python を入れた後は VS Code を終了して開き直します。 [PlatformIO の Python インストール手順](https://docs.platformio.org/en/stable/faq/install-python.html)
-- エラーに削除済みの Python のパスが出る場合は、VS Code を終了し、ホームフォルダーの `.platformio` にある `penv` フォルダーを `penv-backup` などの未使用の名前に変更します。VS Code を開き直すと拡張が専用の Python 環境を作り直します。 [PlatformIO の仮想環境の復旧手順](https://docs.piolabs.com/get-started/install/installer-script)
+
+`ModuleNotFoundError: No module named 'certifi'` が表示される場合や、エラーに削除済みの Python のパスが出る場合は、PlatformIO の専用環境 `penv` を作り直します。
+
+1. VS Code のウィンドウをすべて閉じます。
+2. Windows ではエクスプローラーのアドレスバーに `%USERPROFILE%\.platformio` を入力します。macOS / Linux ではホームフォルダーの `.platformio` を開きます。
+3. 中にある **`penv` フォルダーだけ** を `penv-backup` などの未使用の名前に変更します。
+4. VS Code でリポジトリのフォルダーを開き、PlatformIO IDE の初期設定が終わってから、対象の基板の **Upload** を実行します。
+
+[PlatformIO の仮想環境の復旧手順](https://docs.piolabs.com/get-started/install/installer-script)
 
 ### CLI で書き込む場合
 
