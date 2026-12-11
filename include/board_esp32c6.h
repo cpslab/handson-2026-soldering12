@@ -34,7 +34,7 @@ constexpr int PIN_I2S_WS   = 19; // D8  (GPIO19) -> アンプ LRC (WS)
 // ※ アンプの VIN は 5V、SD は 3V3（常時有効・Left チャネル出力）、GAIN は未接続（9dB）
 constexpr uint32_t AUDIO_SAMPLE_RATE = 16000;
 // USB 給電 + 4Ω 3W スピーカー保護のため、初期音量は控えめに設定（0.0〜1.0）
-constexpr float AUDIO_DEFAULT_VOLUME = 0.25f;
+constexpr float AUDIO_DEFAULT_VOLUME = 1.0f;
 
 // --- Grove 1 コネクタ（I2C & デジタル兼用: D5 / D4） ---
 // Grove I2C 標準配列: 1番(黄)=SCL, 2番(白)=SDA
