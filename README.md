@@ -53,7 +53,19 @@ handson-2026-soldering12/
 
 ## 3. ビルド・書き込み・動作確認
 
-PlatformIO を使ってターゲットごとにビルドと書き込みを行います。
+### VS Code の PlatformIO IDE 拡張で書き込む
+
+1. VS Code の「フォルダーを開く」で、`platformio.ini` があるこのリポジトリのフォルダーを開きます。
+2. 拡張機能ビューで、ワークスペースの推奨拡張機能 **PlatformIO IDE**（`platformio.platformio-ide`）をインストールします。拡張が管理する PlatformIO Core を使うため、`pio` コマンドの別途インストールや PATH の設定は不要です。
+3. 書き込む XIAO を1台、データ通信対応の USB ケーブルでつなぎます。
+4. VS Code 左側の PlatformIO アイコンをクリックし、**PROJECT TASKS** で次のうち基板に合う **Upload** をクリックします。書き込み時にビルドも行います。初回は必要なパッケージがダウンロードされます。
+   - **XIAO ESP32C6** → **esp32c6 → General → Upload**
+   - **XIAO ESP32S3** → **esp32s3 → General → Upload**
+5. ターミナルに `SUCCESS` と表示されたら書き込み完了です。同じターゲットの **General → Monitor** でシリアルモニタを開けます（115200 bps）。
+
+[PlatformIO IDE for VS Code 公式ドキュメント](https://docs.platformio.org/en/stable/integration/ide/vscode.html#project-tasks)
+
+### CLI で書き込む場合
 
 ```bash
 # ターゲットA（XIAO ESP32C6 + MAX98357A）へ書き込み
