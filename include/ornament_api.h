@@ -16,7 +16,7 @@ void wireless_update();
 
 /**
  * @brief 内蔵チャイム音を非同期で再生する（delay() の影響を受けにくい）。
- * @param pattern 0: 起動・テストベル, 1: ジングルベル風, 2: きらきらベル
+ * @param pattern 0: 起動曲（We Wish You a Merry Christmas）, 1: ジングルベル風, 2: きらきらベル
  */
 void play_chime(uint8_t pattern = 0);
 

@@ -7,7 +7,7 @@ namespace {
 
 void printTestHelp() {
     Serial.println("--- 動作確認コマンド（シリアルモニタから送信）---");
-    Serial.println("  c : チャイム0（起動音）を鳴らす");
+    Serial.println("  c : 起動曲（We Wish You a Merry Christmas）を鳴らす");
     Serial.println("  1 : チャイム1（ジングルベル風）を鳴らす");
     Serial.println("  2 : チャイム2（きらきらベル）を鳴らす");
     Serial.println("  s : 無線テストイベント (id=1) をブロードキャスト送信");
@@ -78,7 +78,7 @@ void setup() {
     grove1_setup();
     grove2_setup();
 
-    // 全5台の動作確認用：起動チャイムを鳴らす
+    // 全5台の起動時にクリスマス曲を鳴らす
     play_chime(0);
     printTestHelp();
 }

@@ -125,11 +125,29 @@ void renderSineNote(uint16_t freq_hz, uint16_t duration_ms, bool bell_decay) {
 }
 
 void playChimePattern(uint8_t pattern) {
-    static constexpr Note kStartupBell[] = {
-        {523, 140}, // C5
-        {659, 140}, // E5
-        {784, 140}, // G5
-        {1047, 320}, // C6
+    constexpr uint16_t f4 = 349;
+    constexpr uint16_t g4 = 392;
+    constexpr uint16_t a4 = 440;
+    constexpr uint16_t b4 = 494;
+    constexpr uint16_t c5 = 523;
+    constexpr uint16_t d5 = 587;
+    constexpr uint16_t e5 = 659;
+    constexpr uint16_t f5 = 698;
+    constexpr uint16_t eighthMs = 140;
+    constexpr uint16_t quarterMs = 2 * eighthMs;
+    constexpr uint16_t halfMs = 2 * quarterMs;
+
+    // We Wish You a Merry Christmas の冒頭。最初の1音を除き、1行が1小節。
+    static constexpr Note kChristmasMelody[] = {
+        {g4, quarterMs},
+        {c5, quarterMs}, {c5, eighthMs}, {d5, eighthMs}, {c5, eighthMs}, {b4, eighthMs},
+        {a4, quarterMs}, {f4, quarterMs}, {a4, quarterMs},
+        {d5, quarterMs}, {d5, eighthMs}, {e5, eighthMs}, {d5, eighthMs}, {c5, eighthMs},
+        {b4, quarterMs}, {g4, quarterMs}, {g4, quarterMs},
+        {e5, quarterMs}, {e5, eighthMs}, {f5, eighthMs}, {e5, eighthMs}, {d5, eighthMs},
+        {c5, quarterMs}, {a4, quarterMs}, {g4, eighthMs}, {g4, eighthMs},
+        {a4, quarterMs}, {d5, quarterMs}, {b4, quarterMs},
+        {c5, halfMs},
     };
     static constexpr Note kJingleBell[] = {
         {659, 150}, // E5
@@ -146,8 +164,8 @@ void playChimePattern(uint8_t pattern) {
         {1319, 280}, // E6
     };
 
-    const Note* notes = kStartupBell;
-    size_t count = sizeof(kStartupBell) / sizeof(kStartupBell[0]);
+    const Note* notes = kChristmasMelody;
+    size_t count = sizeof(kChristmasMelody) / sizeof(kChristmasMelody[0]);
 
     if (pattern == 1) {
         notes = kJingleBell;
