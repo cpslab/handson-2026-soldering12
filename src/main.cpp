@@ -1,13 +1,17 @@
 #include <Arduino.h>
 #include <Wire.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/timers.h>
 #include "board_pins.h"
 #include "ornament_api.h"
 
 namespace {
 
+constexpr uint32_t kChristmasSongIntervalMs = 10'000;
+
 void printTestHelp() {
     Serial.println("--- 動作確認コマンド（シリアルモニタから送信）---");
-    Serial.println("  c : 起動曲（We Wish You a Merry Christmas）を鳴らす");
+    Serial.println("  c : クリスマス曲（We Wish You a Merry Christmas）を鳴らす");
     Serial.println("  1 : チャイム1（ジングルベル風）を鳴らす");
     Serial.println("  2 : チャイム2（きらきらベル）を鳴らす");
     Serial.println("  s : 無線テストイベント (id=1) をブロードキャスト送信");
@@ -78,8 +82,14 @@ void setup() {
     grove1_setup();
     grove2_setup();
 
-    // 全5台の起動時にクリスマス曲を鳴らす
+    // 起動時に鳴らし、以後は Grove の delay() に影響されないタイマーで再生を予約する。
     play_chime(0);
+    const TimerHandle_t christmasSongTimer = xTimerCreate(
+        "christmas_song", pdMS_TO_TICKS(kChristmasSongIntervalMs), pdTRUE, nullptr,
+        [](TimerHandle_t) { play_chime(0); });
+    if (christmasSongTimer == nullptr || xTimerStart(christmasSongTimer, 0) != pdPASS) {
+        Serial.println("[System] クリスマス曲の繰り返しタイマーを開始できませんでした");
+    }
     printTestHelp();
 }
 
