@@ -56,14 +56,21 @@ handson-2026-soldering12/
 ### VS Code の PlatformIO IDE 拡張で書き込む
 
 1. VS Code の「フォルダーを開く」で、`platformio.ini` があるこのリポジトリのフォルダーを開きます。
-2. 拡張機能ビューで、ワークスペースの推奨拡張機能 **PlatformIO IDE**（`platformio.platformio-ide`）をインストールします。拡張が管理する PlatformIO Core を使うため、`pio` コマンドの別途インストールや PATH の設定は不要です。
+2. 拡張機能ビューで、ワークスペースの推奨拡張機能 **PlatformIO IDE**（`platformio.platformio-ide`）をインストールし、初回セットアップの完了を待ちます。このリポジトリは拡張が管理する PlatformIO Core と、利用できる場合は同梱の Python を使う設定です。`pio` コマンドの別途インストールや PATH の設定は不要です。
 3. 書き込む XIAO を1台、データ通信対応の USB ケーブルでつなぎます。
 4. VS Code 左側の PlatformIO アイコンをクリックし、**PROJECT TASKS** で次のうち基板に合う **Upload** をクリックします。書き込み時にビルドも行います。初回は必要なパッケージがダウンロードされます。
    - **XIAO ESP32C6** → **esp32c6 → General → Upload**
    - **XIAO ESP32S3** → **esp32s3 → General → Upload**
 5. ターミナルに `SUCCESS` と表示されたら書き込み完了です。同じターゲットの **General → Monitor** でシリアルモニタを開けます（115200 bps）。
 
+対象の環境が表示されない場合は、VS Code 下部の環境名をクリックして `esp32c6` または `esp32s3` を選びます。
+
 [PlatformIO IDE for VS Code 公式ドキュメント](https://docs.platformio.org/en/stable/integration/ide/vscode.html#project-tasks)
+
+#### Python の初期化で止まる場合
+
+- 同梱の Python が使えない環境では、Python 3.10 以上と `venv` が必要です。Debian / Ubuntu 系では `python3-venv` を用意してください。Python を入れた後は VS Code を終了して開き直します。 [PlatformIO の Python インストール手順](https://docs.platformio.org/en/stable/faq/install-python.html)
+- エラーに削除済みの Python のパスが出る場合は、VS Code を終了し、ホームフォルダーの `.platformio` にある `penv` フォルダーを `penv-backup` などの未使用の名前に変更します。VS Code を開き直すと拡張が専用の Python 環境を作り直します。 [PlatformIO の仮想環境の復旧手順](https://docs.piolabs.com/get-started/install/installer-script)
 
 ### CLI で書き込む場合
 

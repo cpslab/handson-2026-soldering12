@@ -85,7 +85,7 @@ XIAO ESP32C6 と XIAO ESP32S3 は同じシルク名（`D0`〜`D10`）でもチ�
 - **環境・フレームワーク**:
   - **PlatformIO + Arduino フレームワーク**（`pioarduino/platform-espressif32`）を使用する。オーディオ出力ドライバ内部では ESP-IDF v5 の `driver/i2s_std.h` / `driver/i2s_pdm.h` を利用する。
   - `platformio.ini` で `esp32c6` と `esp32s3` の2つのビルドターゲットを明確に分離して定義する。
-  - VS Code では PlatformIO IDE 拡張の内蔵 Core を使用し、Project Tasks から接続した基板に対応する環境の `Upload` を実行する。
+  - VS Code では PlatformIO IDE 拡張の内蔵 Core と、利用可能な場合は同梱の Python を使用する。Project Tasks から接続した基板に対応する環境の `Upload` を実行する。
 - **ディレクトリ構成**:
   - `include/board_pins.h`, `board_esp32c6.h`, `board_esp32s3.h`: ターゲット別ピン・ハードウェア定数
   - `include/audio_output.h`, `include/ornament_api.h`: オーディオ抽象インターフェースとアプリ・B3生向け共通 API
